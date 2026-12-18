@@ -63,7 +63,7 @@ class Device:
         ActiveChannels = list(range(len(self.GetChannelsAvailable().ChannelList))),
         Ranges = ranges,
         SamplingRate = rate,
-        BufferSize = 10_000,
+        BufferSize = 2*int(rate),
         DataReadyPercentage = 1,
       ),
       #StimParams=stim_params
