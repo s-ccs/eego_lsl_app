@@ -207,16 +207,20 @@ class StreamWorker(threading.Thread):
             while not self.stop_event.is_set():
                 t_get0 = time.perf_counter()
                 resp = self._get_frame()
+                frame_time = pylsl.local_clock()
+
                 if resp is None:
                     self.out_queue.put({"type": "info",  "message": "GetFrame2 returned None; skipping this iteration."})
-
                     continue
+
+                if len(resp.FrameList) > 1:
+                    self.out_queue.put({"type": "warn",  "message": f"Received {len(resp.FrameList)} frames in a single GetFrame2 call."})
+                                         
                 for frame in resp.FrameList:
                     # Marker/trigger events now come from the frame directly, not a data channel.
                     for marker in frame.TimeMarkers:
-                        marker_time = pylsl.local_clock()   #not needed for our setup tho?
                         if trigger_outlet:
-                            trigger_outlet.push_sample([marker.TimeMarkerCode], marker_time)
+                            trigger_outlet.push_sample([marker.TimeMarkerCode], frame_time)
                         self.out_queue.put({"type": "trigger", "code": marker.TimeMarkerCode})
 
                     m = frame.Matrix
